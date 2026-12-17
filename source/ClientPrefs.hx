@@ -356,10 +356,27 @@ class ClientPrefs { //default settings if it can't find a save file containing y
 			var valid:Bool = loadedSixKeyControls != null && loadedSixKeyControls.length == 6;
 			if (valid)
 			{
+				final seenKeys:Array<FlxKey> = [];
 				for (lane in loadedSixKeyControls)
 				{
 					if (lane == null || lane.length != 2)
+					{
 						valid = false;
+						break;
+					}
+					for (key in lane)
+					{
+						if (key != NONE)
+						{
+							if (seenKeys.contains(key))
+							{
+								valid = false;
+							break;
+							}
+							seenKeys.push(key);
+						}
+					}
+					if (!valid) break;
 				}
 			}
 			sixKeyBinds = valid ? [for (lane in loadedSixKeyControls) lane.copy()] : getDefaultSixKeyBinds();
