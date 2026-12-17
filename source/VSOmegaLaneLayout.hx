@@ -26,6 +26,11 @@ class VSOmegaLaneLayout
 
 	// Character animations intentionally reuse directions for the duplicate
 	// left/right lanes, matching the original VSOmega implementation.
+	public static final noteColorPrefixes:Array<String> = ['purple', 'blue', 'red', 'yellow', 'lavender', 'navy'];
+
+	public static final receptorPressedPrefixes:Array<String> = ['left press', 'down press', 'right press', 'left2 press', 'up press', 'right2 press'];
+	public static final receptorConfirmPrefixes:Array<String> = ['left confirm', 'down confirm', 'right confirm', 'left2 confirm', 'up confirm', 'right2 confirm'];
+
 	public static final characterAnimations:Array<String> = [
 		'singLEFT',
 		'singDOWN',
@@ -40,9 +45,9 @@ class VSOmegaLaneLayout
 		return rawLane >= 0 && rawLane < RAW_LANE_COUNT;
 	}
 
-	public static inline function laneFromRaw(rawLane:Int):Int
+	public static inline function laneFromRaw(rawLane:Int, layoutLaneCount:Int = LANE_COUNT):Int
 	{
-		return ((rawLane % LANE_COUNT) + LANE_COUNT) % LANE_COUNT;
+		return ((rawLane % layoutLaneCount) + layoutLaneCount) % layoutLaneCount;
 	}
 
 	public static inline function sideFromRaw(rawLane:Int):Int
@@ -58,5 +63,10 @@ class VSOmegaLaneLayout
 	public static inline function getLaneName(lane:Int):String
 	{
 		return laneNames[(lane % LANE_COUNT + LANE_COUNT) % LANE_COUNT];
+	}
+
+	public static inline function getNoteColorPrefix(lane:Int):String
+	{
+		return noteColorPrefixes[(lane % LANE_COUNT + LANE_COUNT) % LANE_COUNT];
 	}
 }
