@@ -2374,6 +2374,7 @@ class PlayState extends MusicBeatState
 					swagNote = {
 						strumTime: daStrumTime,
 						noteData: daNoteData,
+						rawLane: Std.int(songNotes[1]),
 						mustPress: bothSides || gottaHitNote,
 						oppNote: (opponentChart ? gottaHitNote : !gottaHitNote),
 						noteType: songNotes[3],
@@ -2409,6 +2410,9 @@ class PlayState extends MusicBeatState
 							final jackNote:PreloadedChartNote = {
 								strumTime: swagNote.strumTime + (15000 / SONG.bpm) * (j + 1),
 								noteData: swagNote.noteData,
+								rawLane: swagNote.rawLane,
+								vsOmegaEffect: swagNote.vsOmegaEffect,
+								singerId: swagNote.singerId,
 								mustPress: swagNote.mustPress,
 								oppNote: swagNote.oppNote,
 								noteType: swagNote.noteType,
@@ -2439,6 +2443,7 @@ class PlayState extends MusicBeatState
 							final sustainNote:PreloadedChartNote = {
 								strumTime: daStrumTime + (stepCrochet * susNote),
 								noteData: daNoteData,
+								rawLane: Std.int(songNotes[1]),
 								mustPress: bothSides || gottaHitNote,
 								oppNote: (opponentChart ? gottaHitNote : !gottaHitNote),
 								noteType: songNotes[3],
