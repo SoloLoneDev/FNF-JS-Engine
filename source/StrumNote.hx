@@ -110,7 +110,7 @@ class StrumNote extends FlxSprite
 		else if (sixKeyMode)
 		{
 			frames = Paths.getSparrowAtlas(texture);
-			final lane:Int = ((Math.abs(noteData) % VSOmegaLaneLayout.LANE_COUNT) + VSOmegaLaneLayout.LANE_COUNT) % VSOmegaLaneLayout.LANE_COUNT;
+			final lane:Int = Std.int(Math.abs(noteData)) % VSOmegaLaneLayout.LANE_COUNT;
 			animation.addByPrefix('static', VSOmegaLaneLayout.getNoteColorPrefix(lane));
 			animation.addByPrefix('pressed', VSOmegaLaneLayout.receptorPressedPrefixes[lane], 24, false);
 			animation.addByPrefix('confirm', VSOmegaLaneLayout.receptorConfirmPrefixes[lane], 24, false);
