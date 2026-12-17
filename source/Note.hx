@@ -341,7 +341,7 @@ class Note extends FlxSprite
 	public var originalHeight:Float = 6;
 	private inline function isVSOmegaShieldTexture():Bool
 	{
-		return PlayState.instance != null && PlayState.instance.isVSOmegaChart && texture == 'SHIELD_NOTE';
+		return texture == 'SHIELD_NOTE';
 	}
 
 	private inline function getLaneColorPrefix():String
