@@ -4583,6 +4583,11 @@ class PlayState extends MusicBeatState
 		callOnLuas('onKeyPress', [key]);
 	}
 
+	private inline function getLaneSingAnimation(lane:Int):String
+	{
+		return isVSOmegaChart ? VSOmegaLaneLayout.getCharacterAnimation(lane) : singAnimations[Std.int(Math.abs(lane)) % singAnimations.length];
+	}
+
 	function sortHitNotes(a:Dynamic, b:Dynamic):Int
 	{
 		if (a.lowPriority && !b.lowPriority)
@@ -4775,7 +4780,7 @@ class PlayState extends MusicBeatState
 
 			if(char != null && !daNote.noMissAnimation && char.hasMissAnimations && ClientPrefs.charsAndBG)
 			{
-				var animToPlay:String = singAnimations[Std.int(Math.abs(daNote.noteData))] + 'miss' + daNote.animSuffix;
+				var animToPlay:String = getLaneSingAnimation(daNote.noteData) + 'miss' + daNote.animSuffix;
 				char.playAnim(animToPlay, true);
 				char.holdTimer = 0;
 			}
@@ -4824,7 +4829,7 @@ class PlayState extends MusicBeatState
 
 			if(char != null && !daNoteAlt.noMissAnimation && char.hasMissAnimations && ClientPrefs.charsAndBG)
 			{
-				var animToPlay:String = singAnimations[Std.int(Math.abs(daNoteAlt.noteData))] + 'miss' + daNoteAlt.animSuffix;
+				var animToPlay:String = getLaneSingAnimation(daNoteAlt.noteData) + 'miss' + daNoteAlt.animSuffix;
 				char.playAnim(animToPlay, true);
 				char.holdTimer = 0;
 			}
@@ -4996,12 +5001,12 @@ class PlayState extends MusicBeatState
 				doGf = note.gfNote;
 
 				if(!note.noAnimation && ClientPrefs.charsAndBG) {
-					animToPlay = singAnimations[Std.int(Math.abs(note.noteData))];
+					animToPlay = getLaneSingAnimation(note.noteData);
 
 					playerChar = (doGf ? gf : (!oppTrigger ? boyfriend : dad));
 					animCheck = (playerChar != gf ? 'hey' : 'cheer');
 					if (note.animSuffix.length > 0 && playerChar.hasAnimation(animToPlay + note.animSuffix))
-						animToPlay = singAnimations[Std.int(Math.abs(note.noteData))] + note.animSuffix;
+						animToPlay = getLaneSingAnimation(note.noteData) + note.animSuffix;
 
 					if (playerChar != null)
 					{
@@ -5114,7 +5119,7 @@ class PlayState extends MusicBeatState
 				playerChar = !noteAlt.gfNote ? oppTrigger ? dad : boyfriend : gf;
 				if (playerChar != null)
 				{
-					playerChar.playAnim(singAnimations[(noteAlt.noteData)] + noteAlt.animSuffix, true);
+					playerChar.playAnim(getLaneSingAnimation(noteAlt.noteData) + noteAlt.animSuffix, true);
 					playerChar.holdTimer = 0;
 				}
 			}
@@ -5180,10 +5185,10 @@ class PlayState extends MusicBeatState
 					}
 				}
 				oppChar = !daNote.gfNote ? !opponentChart ? dad : boyfriend : gf;
-				animToPlay = singAnimations[Std.int(Math.abs(daNote.noteData))];
+				animToPlay = getLaneSingAnimation(daNote.noteData);
 
 				if (daNote.animSuffix.length > 0 && oppChar.hasAnimation(animToPlay + daNote.animSuffix))
-					animToPlay = singAnimations[Std.int(Math.abs(daNote.noteData))] + daNote.animSuffix;
+					animToPlay = getLaneSingAnimation(daNote.noteData) + daNote.animSuffix;
 
 				if (oppChar != null)
 				{
@@ -5258,7 +5263,7 @@ class PlayState extends MusicBeatState
 			}
 			if(!noteAlt.noAnimation && ClientPrefs.charsAndBG) {
 				oppChar = !noteAlt.gfNote ? !opponentChart ? dad : boyfriend : gf;
-				animToPlay = singAnimations[Std.int(Math.abs(noteAlt.noteData))] + noteAlt.animSuffix;
+				animToPlay = getLaneSingAnimation(noteAlt.noteData) + noteAlt.animSuffix;
 				if (oppChar != null)
 				{
 					oppChar.playAnim(animToPlay, true);
