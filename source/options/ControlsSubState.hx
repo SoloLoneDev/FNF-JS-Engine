@@ -347,8 +347,8 @@ class ControlsSubState extends MusicBeatSubstate
   {
     if (key != null && key.startsWith('six_'))
     {
-      final lane:Int = Std.parseInt(key.substr(4));
-      if (lane >= 0 && lane < ClientPrefs.sixKeyBinds.length)
+      final lane:Null<Int> = Std.parseInt(key.substr(4));
+      if (lane != null && lane >= 0 && lane < ClientPrefs.sixKeyBinds.length)
         return ClientPrefs.sixKeyBinds[lane];
       return [NONE, NONE];
     }
