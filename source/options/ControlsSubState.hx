@@ -166,7 +166,10 @@ class ControlsSubState extends MusicBeatSubstate
         {
           keysArray[opposite] = NONE;
         }
-        ClientPrefs.keyBinds.set(optionShit[curSelected][1], keysArray);
+        if (!optionShit[curSelected][1].startsWith('six_'))
+        {
+          ClientPrefs.keyBinds.set(optionShit[curSelected][1], keysArray);
+        }
 
         reloadKeys();
         FlxG.sound.play(Paths.sound('confirmMenu'));
