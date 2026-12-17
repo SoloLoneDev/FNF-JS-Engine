@@ -263,10 +263,18 @@ class ClientPrefs { //default settings if it can't find a save file containing y
 	public static var defaultQuantRGB:Array<Array<FlxColor>>;
 
 	public static function loadDefaultStuff() {
-		defaultKeys = keyBinds.copy();
+		defaultKeys = copyKeyBinds(keyBinds);
 		defaultArrowRGB = arrowRGB.copy();
 		defaultPixelRGB = arrowRGBPixel.copy();
 		defaultQuantRGB = quantRGB.copy();
+	}
+
+	public static function copyKeyBinds(source:Map<String, Array<FlxKey>>):Map<String, Array<FlxKey>>
+	{
+		final result:Map<String, Array<FlxKey>> = [];
+		for (control => keys in source)
+			result.set(control, keys.copy());
+		return result;
 	}
 
 	public static function saveSettings() { //changes settings when you exit so that it doesn't reset every time you close the game
