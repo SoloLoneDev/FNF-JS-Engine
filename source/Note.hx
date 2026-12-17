@@ -94,6 +94,11 @@ class Note extends FlxSprite
 	public var mustPress:Bool = false;
 	public var doOppStuff:Bool = false;
 	public var noteData:Int = 0;
+	// Original chart lane before layout remapping (VSOmega uses raw lanes 0-11).
+	public var rawLane:Int = -1;
+	// Kept separate from vanilla noteType so mod effects never imply Hurt Note behavior.
+	public var vsOmegaEffect:Int = 0;
+	public var singerId:Int = -1;
 	public var canBeHit:Bool = false;
 	public var tooLate:Bool = false;
 	public var wasGoodHit:Bool = false;
