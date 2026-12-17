@@ -65,23 +65,32 @@ class Paths
 
     if (noteSkin == 'SHIELD_NOTE')
     {
-      spr.animation.addByPrefix('Scroll', 'Shield Note');
-      spr.animation.addByPrefix('hold', 'Shield Note');
-      spr.animation.addByPrefix('holdend', 'Shield Note');
+      spr.animation.addByPrefix('Scroll', 'Shield Note0');
+      spr.animation.addByPrefix('hold', 'Shield Note0');
+      spr.animation.addByPrefix('holdend', 'Shield Note0');
+      final shieldLanes = (PlayState.instance != null && PlayState.instance.isVSOmegaChart) ? VSOmegaLaneLayout.noteColorPrefixes : Note.colArray;
+      for (lanePrefix in shieldLanes) spr.animation.addByPrefix(lanePrefix + 'Scroll', 'Shield Note0');
     }
     else if (noteSkin == 'GLITCH_NOTE')
     {
       final isSixKey = PlayState.instance != null && PlayState.instance.isVSOmegaChart;
       final lanePrefixes = isSixKey ? VSOmegaLaneLayout.noteColorPrefixes : Note.colArray;
       final glitchPrefixes = isSixKey
-        ? ['glitchLEFT', 'glitchDOWN', 'glitchRIGHT', 'glitchLEFT', 'glitchUP', 'glitchRIGHT']
-        : ['glitchLEFT', 'glitchDOWN', 'glitchUP', 'glitchRIGHT'];
+        ? ['glitchRIGHT', 'glitchDOWN', 'glitchLEFT', 'glitchRIGHT', 'glitchUP', 'glitchLEFT']
+        : ['glitchRIGHT', 'glitchDOWN', 'glitchUP', 'glitchLEFT'];
       for (d in 0...lanePrefixes.length)
       {
         spr.animation.addByPrefix(lanePrefixes[d] + 'Scroll', glitchPrefixes[d]);
         spr.animation.addByPrefix(lanePrefixes[d] + 'hold', 'glitch sus');
         spr.animation.addByPrefix(lanePrefixes[d] + 'holdend', 'glitch sus end');
       }
+    }
+    else if (noteSkin == 'SWORD_NOTE')
+    {
+      final player2 = PlayState.SONG != null ? PlayState.SONG.player2 : '';
+      final swordPrefix = (player2 == 'mika' || player2 == 'angry-fucking-child') ? 'Shadow0' : ((player2 == 'army' || player2 == 'armyRight') ? 'spear0' : 'Sword0');
+      final swordLanes = (PlayState.instance != null && PlayState.instance.isVSOmegaChart) ? VSOmegaLaneLayout.noteColorPrefixes : Note.colArray;
+      for (lanePrefix in swordLanes) spr.animation.addByPrefix(lanePrefix + 'Scroll', swordPrefix);
     }
     else if (noteSkin == '6K_NOTE_assets' && PlayState.instance != null && PlayState.instance.isVSOmegaChart)
     {
