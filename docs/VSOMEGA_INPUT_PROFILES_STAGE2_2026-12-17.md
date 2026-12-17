@@ -24,6 +24,9 @@ Ordem de lanes alinhada ao layout VSOmega:
 
 O segundo slot começa vazio (`NONE`).
 
+### Integridade do reset 4K
+- O snapshot de defaults 4K agora copia também os arrays internos de teclas; sem essa cópia profunda, editar um binding poderia alterar o próprio snapshot usado para restaurar os defaults.
+
 ### Interface de rebinding
 - A tela de controles agora exibe as seis lanes 6K separadas das quatro entradas 4K.
 - Ambos os slots podem ser reconfigurados com a interface existente.
