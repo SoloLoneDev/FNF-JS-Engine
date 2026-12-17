@@ -24,6 +24,8 @@ class ControlsSubState extends MusicBeatSubstate
     ['Left 2', 'six_3'],
     ['Up', 'six_4'],
     ['Right 2', 'six_5'],
+    ['Reset 6K Keys', 'reset_six'],
+    ['Reset 4K Keys', 'reset_four'],
     ['Use BE', 'bot_energy'],
     [''],
     ['UI'],
@@ -132,7 +134,17 @@ class ControlsSubState extends MusicBeatSubstate
 
       if (controls.ACCEPT && nextAccept <= 0)
       {
-        if (optionShit[curSelected][0] == defaultKey)
+        if (optionShit[curSelected][1] == 'reset_six')
+        {
+          ClientPrefs.sixKeyBinds = ClientPrefs.getDefaultSixKeyBinds();
+          reloadKeys();
+          FlxG.sound.play(Paths.sound('confirmMenu'));
+        } else if (optionShit[curSelected][1] == 'reset_four')
+        {
+          ClientPrefs.keyBinds = ClientPrefs.defaultKeys.copy();
+          reloadKeys();
+          FlxG.sound.play(Paths.sound('confirmMenu'));
+        } else if (optionShit[curSelected][0] == defaultKey)
         {
           ClientPrefs.keyBinds = ClientPrefs.defaultKeys.copy();
           ClientPrefs.sixKeyBinds = ClientPrefs.getDefaultSixKeyBinds();
@@ -220,7 +232,7 @@ class ControlsSubState extends MusicBeatSubstate
     var num:Int = 0;
     for (i in 0...curSelected)
     {
-      if (optionShit[i].length > 1)
+      if (optionShit[i].length > 1 && !isResetOption(optionShit[i][1]))
       {
         num++;
       }
@@ -326,6 +338,11 @@ class ControlsSubState extends MusicBeatSubstate
     return optionShit[num].length < 2 && optionShit[num][0] != defaultKey;
   }
 
+  private function isResetOption(key:String):Bool
+  {
+    return key == 'reset_six' || key == 'reset_four';
+  }
+
   private function getKeysForOption(key:String):Array<FlxKey>
   {
     if (key != null && key.startsWith('six_'))
@@ -340,6 +357,7 @@ class ControlsSubState extends MusicBeatSubstate
 
   private function addBindTexts(optionText:Alphabet, num:Int)
   {
+    if (isResetOption(optionShit[num][1])) return;
     final keys:Array<Dynamic> = getKeysForOption(optionShit[num][1]);
     final text1 = new AttachedText(InputFormatter.getKeyName(keys[0]), 400, -55);
     text1.setPosition(optionText.x + 400, optionText.y - 55);
@@ -375,7 +393,7 @@ class ControlsSubState extends MusicBeatSubstate
 
     for (i in 0...grpOptions.length)
     {
-      if (!unselectableCheck(i, true))
+      if (!unselectableCheck(i, true) && !isResetOption(optionShit[i][1]))
       {
         addBindTexts(grpOptions.members[i], i);
       }
