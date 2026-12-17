@@ -115,7 +115,7 @@ class StrumNote extends FlxSprite
 			animation.addByPrefix('pressed', VSOmegaLaneLayout.receptorPressedPrefixes[lane], 24, false);
 			animation.addByPrefix('confirm', VSOmegaLaneLayout.receptorConfirmPrefixes[lane], 24, false);
 			antialiasing = ClientPrefs.globalAntialiasing;
-			setGraphicSize(Std.int(width * 0.7));
+			setGraphicSize(Std.int(width * 0.55));
 		}
 		else
 		{
@@ -158,7 +158,7 @@ class StrumNote extends FlxSprite
 
 	public function postAddedToGroup() {
 		playAnim('static');
-		x += Note.swagWidth * noteData;
+		x += Note.swagWidth * (sixKeyMode ? 0.78 : 1) * noteData;
 		x += 50;
 		x += ((FlxG.width / 2) * player);
 		ID = noteData;
