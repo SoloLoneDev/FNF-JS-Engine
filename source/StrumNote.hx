@@ -15,6 +15,7 @@ class StrumNote extends FlxSprite
 
 	public var player:Int;
 	public var ogNoteskin:String = null;
+	public var sixKeyMode:Bool = false;
 
 	public var texture(default, set):String = null;
 	private function set_texture(value:String):String {
@@ -30,13 +31,15 @@ class StrumNote extends FlxSprite
 		return (notes_angle == null ? angle : notes_angle);
 	}
 
-	public function new(x:Float, y:Float, leData:Int, player:Int, ?inEditor:Bool = false) {
-		rgbShader = new RGBShaderReference(this, Note.initializeGlobalRGBShader(leData));
+	public function new(x:Float, y:Float, leData:Int, player:Int, ?inEditor:Bool = false, ?sixKeyMode:Bool = false) {
+		this.sixKeyMode = sixKeyMode;
+		rgbShader = new RGBShaderReference(this, Note.initializeGlobalRGBShader(leData % 4));
 		rgbShader.enabled = false;
 		if(PlayState.SONG != null && PlayState.SONG.disableNoteRGB || !ClientPrefs.enableColorShader) useRGBShader = false;
 
-		var arr:Array<FlxColor> = ClientPrefs.arrowRGB[leData];
-		if(PlayState.isPixelStage) arr = ClientPrefs.arrowRGBPixel[leData];
+		var arr:Array<FlxColor> = ClientPrefs.arrowRGB[leData % 4];
+		if(PlayState.isPixelStage) arr = ClientPrefs.arrowRGBPixel[leData % 4];
+		if (sixKeyMode) useRGBShader = false;
 		if(arr != null && leData <= arr.length && useRGBShader)
 		{
 			@:bypassAccessor
@@ -54,6 +57,7 @@ class StrumNote extends FlxSprite
 		var skin:String = null;
 		if(PlayState.SONG != null && PlayState.SONG.arrowSkin != null && PlayState.SONG.arrowSkin.length > 1) skin = PlayState.SONG.arrowSkin;
 		else skin = Note.defaultNoteSkin;
+		if (sixKeyMode) skin = '6K_NOTE_assets';
 
 		var customSkin:String = skin + Note.getNoteSkinPostfix();
 		if(Paths.fileExists('images/$customSkin.png', IMAGE)) skin = customSkin;
@@ -102,6 +106,16 @@ class StrumNote extends FlxSprite
 					animation.add('pressed', [7, 11], 12, false);
 					animation.add('confirm', [15, 19], 24, false);
 			}
+		}
+		else if (sixKeyMode)
+		{
+			frames = Paths.getSparrowAtlas(texture);
+			final lane:Int = ((Math.abs(noteData) % VSOmegaLaneLayout.LANE_COUNT) + VSOmegaLaneLayout.LANE_COUNT) % VSOmegaLaneLayout.LANE_COUNT;
+			animation.addByPrefix('static', VSOmegaLaneLayout.getNoteColorPrefix(lane));
+			animation.addByPrefix('pressed', VSOmegaLaneLayout.receptorPressedPrefixes[lane], 24, false);
+			animation.addByPrefix('confirm', VSOmegaLaneLayout.receptorConfirmPrefixes[lane], 24, false);
+			antialiasing = ClientPrefs.globalAntialiasing;
+			setGraphicSize(Std.int(width * 0.7));
 		}
 		else
 		{
