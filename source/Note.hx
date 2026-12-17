@@ -642,22 +642,6 @@ class Note extends FlxSprite
 		rating = 'unknown';
 		ratingMod = 0;
 		
-		if (ns.length > 0 && 'noteskins/' + ns != texture) {
-			texture = 'noteskins/' + ns;
-			useRGBShader = false;
-		}
-
-		if (tx.length > 0 && tx != texture) {
-			texture = tx;
-			shouldCenterOffsets = false;
-		}
-
-		if (ns.length < 1 && tx.length < 1 && texture != Paths.defaultSkin) {
-			texture = Paths.defaultSkin;
-			useRGBShader = (ClientPrefs.enableColorShader && PlayState.SONG != null && !PlayState.SONG.disableNoteRGB);
-			shouldCenterOffsets = useRGBShader;
-		}
-
 		strumTime = chartNoteData.strumTime;
 		noteData = chartNoteData.noteData;
 		rawLane = chartNoteData.rawLane;
@@ -688,6 +672,22 @@ class Note extends FlxSprite
 		blockHit = chartNoteData.blockHit;
 		multSpeed = chartNoteData.multSpeed;
 		noteDensity = chartNoteData.noteDensity;
+
+		if (ns.length > 0 && 'noteskins/' + ns != texture) {
+			texture = 'noteskins/' + ns;
+			useRGBShader = false;
+		}
+
+		if (tx.length > 0 && tx != texture) {
+			texture = tx;
+			shouldCenterOffsets = false;
+		}
+
+		if (ns.length < 1 && tx.length < 1 && texture != Paths.defaultSkin) {
+			texture = Paths.defaultSkin;
+			useRGBShader = (ClientPrefs.enableColorShader && PlayState.SONG != null && !PlayState.SONG.disableNoteRGB);
+			shouldCenterOffsets = useRGBShader;
+		}
 
 		if (ClientPrefs.enableColorShader && useRGBShader)
 		{
