@@ -703,18 +703,18 @@ class Note extends FlxSprite
 		if (!changeSize && !PlayState.isPixelStage)
 		{
 			changeSize = true;
-			setGraphicSize(Std.int(width * 0.7));
+			setGraphicSize(Std.int(width * (PlayState.instance != null && PlayState.instance.isVSOmegaChart ? 0.55 : 0.7)));
 			updateHitbox();
 		}
 
 		if (isSustainNote) {
 			copyAngle = false;
-			animation.play(colArray[noteData] + (chartNoteData.isSustainEnd ? 'holdend' : 'hold'));
+			animation.play(getLaneColorPrefix() + (chartNoteData.isSustainEnd ? 'holdend' : 'hold'));
 			if (!PlayState.isPixelStage)
 				sustainScale = Note.SUSTAIN_SIZE / frameHeight;
 		}
 		else {
-			animation.play(colArray[noteData] + 'Scroll');
+			animation.play(getLaneColorPrefix() + 'Scroll');
 			if (!copyAngle) copyAngle = true;
 		}
 
