@@ -414,7 +414,8 @@ class Note extends FlxSprite
 				animation.addByPrefix(getLaneColorPrefix() + 'Scroll', getLaneColorPrefix() + '0');
 				if (isSustainNote)
 				{
-					animation.addByPrefix('purpleholdend', 'pruple end hold'); // ?????
+					animation.addByPrefix('purpleholdend', 'pruple end hold'); // VSOmega atlas preserves this legacy typo.
+					animation.addByPrefix('yellowholdend', 'yellow end hold'); // Yellow's hold-end prefix is ordered differently.
 					animation.addByPrefix(getLaneColorPrefix() + 'holdend', getLaneColorPrefix() + ' hold end');
 					animation.addByPrefix(getLaneColorPrefix() + 'hold', getLaneColorPrefix() + ' hold piece');
 				}
