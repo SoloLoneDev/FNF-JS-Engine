@@ -14,6 +14,11 @@ typedef EventNote = {
 @:structInit class PreloadedChartNote {
 	public var strumTime:Float = 0;
 	public var noteData:Int = 0;
+	// Original chart lane before layout remapping (VSOmega uses raw lanes 0-11).
+	public var rawLane:Int = -1;
+	// Kept separate from vanilla noteType so mod effects never imply Hurt Note behavior.
+	public var vsOmegaEffect:Int = 0;
+	public var singerId:Int = -1;
 	// Original chart lane before any gameplay layout remapping (VSOmega uses 0-11).
 	public var rawLane:Int = -1;
 	// VSOmega metadata is deliberately separate from vanilla noteType semantics.
@@ -633,6 +638,9 @@ class Note extends FlxSprite
 
 		strumTime = chartNoteData.strumTime;
 		noteData = chartNoteData.noteData;
+		rawLane = chartNoteData.rawLane;
+		vsOmegaEffect = chartNoteData.vsOmegaEffect;
+		singerId = chartNoteData.singerId;
 		noteType = chartNoteData.noteType;
 		animSuffix = chartNoteData.animSuffix;
 		noAnimation = noMissAnimation = chartNoteData.noAnimation;
