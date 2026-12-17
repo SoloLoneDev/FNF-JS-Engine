@@ -290,7 +290,7 @@ class Note extends FlxSprite
 			{
 				try{ rgbShader = new RGBShaderReference(this, initializeGlobalRGBShader(noteData, this)); }
 				catch(e) {};
-				if(PlayState.SONG != null && PlayState.SONG.disableNoteRGB) useRGBShader = false;
+				if ((PlayState.instance != null && PlayState.instance.isVSOmegaChart) || (PlayState.SONG != null && PlayState.SONG.disableNoteRGB)) useRGBShader = false;
 			}
 			else useRGBShader = false;
 		}
@@ -324,7 +324,8 @@ class Note extends FlxSprite
 		if (palette == null)
 		{
 			palette = globalRgbShaders[noteData] = new RGBPalette();
-			final colors = quant ? ClientPrefs.quantRGB[noteData] : (pixel ? ClientPrefs.arrowRGBPixel[noteData] : ClientPrefs.arrowRGB[noteData]);
+			final paletteIndex:Int = noteData % 4;
+			final colors = quant ? ClientPrefs.quantRGB[paletteIndex] : (pixel ? ClientPrefs.arrowRGBPixel[paletteIndex] : ClientPrefs.arrowRGB[paletteIndex]);
 			if (colors != null && colors.length >= 3)
 			{
 				palette.r = colors[0];
@@ -338,6 +339,13 @@ class Note extends FlxSprite
 	var _lastNoteOffX:Float = 0;
 	static var _lastValidChecked:String; //optimization
 	public var originalHeight:Float = 6;
+	private inline function getLaneColorPrefix():String
+	{
+		return PlayState.instance != null && PlayState.instance.isVSOmegaChart
+			? VSOmegaLaneLayout.getNoteColorPrefix(noteData)
+			: colArray[noteData];
+	}
+
 	private function reloadNote(?texture:String = '', ?postfix:String = '') {
 		if(texture == null) texture = '';
 		if(postfix == null) postfix = '';
@@ -378,9 +386,9 @@ class Note extends FlxSprite
 			setGraphicSize(Std.int(width * PlayState.daPixelZoom));
 			if(isSustainNote)
 			{
-				animation.add(colArray[noteData] + 'holdend', [noteData + 4], 24, true);
-				animation.add(colArray[noteData] + 'hold', [noteData], 24, true);
-			} else animation.add(colArray[noteData] + 'Scroll', [noteData + 4], 24, true);
+				animation.add(getLaneColorPrefix() + 'holdend', [noteData + 4], 24, true);
+				animation.add(getLaneColorPrefix() + 'hold', [noteData], 24, true);
+			} else animation.add(getLaneColorPrefix() + 'Scroll', [noteData + 4], 24, true);
 			antialiasing = false;
 
 			if(isSustainNote) {
@@ -390,12 +398,12 @@ class Note extends FlxSprite
 			}
 		} else {
 			frames = Paths.getSparrowAtlas(skin);
-			animation.addByPrefix(colArray[noteData] + 'Scroll', colArray[noteData] + '0');
+			animation.addByPrefix(getLaneColorPrefix() + 'Scroll', getLaneColorPrefix() + '0');
 			if (isSustainNote)
 			{
 				animation.addByPrefix('purpleholdend', 'pruple end hold'); // ?????
-				animation.addByPrefix(colArray[noteData] + 'holdend', colArray[noteData] + ' hold end');
-				animation.addByPrefix(colArray[noteData] + 'hold', colArray[noteData] + ' hold piece');
+				animation.addByPrefix(getLaneColorPrefix() + 'holdend', getLaneColorPrefix() + ' hold end');
+				animation.addByPrefix(getLaneColorPrefix() + 'hold', getLaneColorPrefix() + ' hold piece');
 			}
 			setGraphicSize(Std.int(width * 0.7));
 			if(!isSustainNote)
