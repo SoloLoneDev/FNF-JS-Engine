@@ -2515,8 +2515,8 @@ class PlayState extends MusicBeatState
 						}
 					}
 				} else {
-					final gottaHitNote:Bool = ((songNotes[1] < 4 && !opponentChart)
-						|| (songNotes[1] > 3 && opponentChart) ? section.mustHitSection : !section.mustHitSection);
+					final gottaHitNote:Bool = ((songNotes[1] < laneCount && !opponentChart)
+						|| (songNotes[1] >= laneCount && opponentChart) ? section.mustHitSection : !section.mustHitSection);
 					if ((bothSides || gottaHitNote) && songNotes[3] != 'Hurt Note') {
 						totalNotes += 1;
 						combo += 1;
@@ -4870,7 +4870,7 @@ class PlayState extends MusicBeatState
 			var char:Character = boyfriend;
 			if (opponentChart) char = dad;
 			if(char.hasMissAnimations) {
-				char.playAnim(singAnimations[Std.int(Math.abs(direction))] + 'miss', true);
+				char.playAnim(getLaneSingAnimation(direction) + 'miss', true);
 			}
 			(opponentChart ? opponentVocals : vocals).volume = 0;
 		}
