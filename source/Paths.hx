@@ -87,10 +87,13 @@ class Paths
     }
     else if (noteSkin == 'SWORD_NOTE')
     {
-      final player2 = PlayState.SONG != null ? PlayState.SONG.player2 : '';
-      final swordPrefix = (player2 == 'mika' || player2 == 'angry-fucking-child') ? 'Shadow0' : ((player2 == 'army' || player2 == 'armyRight') ? 'spear0' : 'Sword0');
       final swordLanes = (PlayState.instance != null && PlayState.instance.isVSOmegaChart) ? VSOmegaLaneLayout.noteColorPrefixes : Note.colArray;
-      for (lanePrefix in swordLanes) spr.animation.addByPrefix(lanePrefix + 'Scroll', swordPrefix);
+      for (lanePrefix in swordLanes)
+      {
+        spr.animation.addByPrefix(lanePrefix + 'Scroll', 'Sword0');
+        spr.animation.addByPrefix(lanePrefix + 'ScrollShadow', 'Shadow0');
+        spr.animation.addByPrefix(lanePrefix + 'ScrollSpear', 'spear0');
+      }
     }
     else if (noteSkin == '6K_NOTE_assets' && PlayState.instance != null && PlayState.instance.isVSOmegaChart)
     {
