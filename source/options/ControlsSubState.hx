@@ -166,7 +166,23 @@ class ControlsSubState extends MusicBeatSubstate
         {
           keysArray[opposite] = NONE;
         }
-        if (!optionShit[curSelected][1].startsWith('six_'))
+
+        // A key must resolve to at most one lane inside the 6K profile.
+        // Remove any previous 6K assignment before storing the new one.
+        if (optionShit[curSelected][1].startsWith('six_'))
+        {
+          for (laneIndex in 0...ClientPrefs.sixKeyBinds.length)
+          {
+            if (ClientPrefs.sixKeyBinds[laneIndex] == keysArray)
+              continue;
+            for (slot in 0...2)
+            {
+              if (ClientPrefs.sixKeyBinds[laneIndex][slot] == keyPressed)
+                ClientPrefs.sixKeyBinds[laneIndex][slot] = NONE;
+            }
+          }
+        }
+        else
         {
           ClientPrefs.keyBinds.set(optionShit[curSelected][1], keysArray);
         }
