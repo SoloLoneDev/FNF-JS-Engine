@@ -17,6 +17,7 @@ import openfl.system.System;
 import openfl.events.KeyboardEvent;
 import flixel.addons.effects.FlxTrail;
 import flixel.input.keyboard.FlxKey;
+import flixel.input.FlxInputState;
 import flixel.ui.FlxBar;
 import flixel.util.FlxSort;
 import objects.*;
@@ -386,6 +387,9 @@ class PlayState extends MusicBeatState
 	// Less laggy controls
 	private var keysArray:Array<Dynamic>;
 	private var controlArray:Array<String>;
+	/** Active chart layout; 4K remains the default. */
+	public var laneCount(default, null):Int = 4;
+	public var isVSOmegaChart(default, null):Bool = false;
 
 	public var songName:String;
 
@@ -478,18 +482,7 @@ class PlayState extends MusicBeatState
 		PauseSubState.songName = null; //Reset to default
 		playbackRate = ClientPrefs.getGameplaySetting('songspeed', 1);
 
-		keysArray = [];
-
-		controlArray = ['NOTE_LEFT', 'NOTE_DOWN', 'NOTE_UP', 'NOTE_RIGHT'];
-
-		for (e in controlArray)
-			keysArray.push(ClientPrefs.copyKey(ClientPrefs.keyBinds.get(e.toLowerCase())));
-
-		// For the "Just the Two of Us" achievement
-		for (i in 0...keysArray.length)
-		{
-			keysPressed.push(false);
-		}
+		configureChartLaneLayout();
 
 		screenshader.waveAmplitude = 1;
 		screenshader.waveFrequency = 2;
@@ -2167,6 +2160,52 @@ class PlayState extends MusicBeatState
 		}});
 	}
 
+	/** Detect and initialize the lane domain before chart parsing or receptor creation. */
+	private function configureChartLaneLayout():Void
+	{
+		var maxRawLane:Int = -1;
+		if (SONG != null && SONG.notes != null)
+		{
+			for (section in SONG.notes)
+			{
+				if (section == null || section.sectionNotes == null) continue;
+				for (chartNote in section.sectionNotes)
+				{
+					if (chartNote != null && chartNote.length > 1 && chartNote[1] != null)
+					{
+						final rawLane:Int = Std.int(chartNote[1]);
+						if (rawLane > maxRawLane) maxRawLane = rawLane;
+					}
+				}
+			}
+		}
+		// VSOmega six-lane-per-side charts use raw lanes 0-11; vanilla 4K
+		// charts, including opponent lanes 4-7, stay on the legacy path.
+		isVSOmegaChart = maxRawLane >= 8;
+		laneCount = isVSOmegaChart ? VSOmegaLaneLayout.LANE_COUNT : 4;
+		controlArray = ['NOTE_LEFT', 'NOTE_DOWN', 'NOTE_UP', 'NOTE_RIGHT'];
+		keysArray = [];
+		if (isVSOmegaChart)
+		{
+			for (i in 0...laneCount)
+			{
+				final binds = (ClientPrefs.sixKeyBinds != null && i < ClientPrefs.sixKeyBinds.length && ClientPrefs.sixKeyBinds[i] != null) ? ClientPrefs.sixKeyBinds[i] : [];
+				keysArray.push(ClientPrefs.copyKey(binds));
+			}
+		}
+		else
+		{
+			for (name in controlArray) keysArray.push(ClientPrefs.copyKey(ClientPrefs.keyBinds.get(name.toLowerCase())));
+		}
+		keysPressed = [for (i in 0...laneCount) false];
+		holdArray = [for (i in 0...laneCount) false];
+		pressArray = [for (i in 0...laneCount) false];
+		releaseArray = [for (i in 0...laneCount) false];
+		strumsHeld = holdArray;
+		strumsBlocked = [for (i in 0...laneCount) false];
+		strumsHit = [for (i in 0...(laneCount * 2)) false];
+	}
+
 	var stair:Int = 0;
 	var firstNoteData:Int = 0;
 	var assignedFirstData:Bool = false;
@@ -2311,35 +2350,35 @@ class PlayState extends MusicBeatState
 					var daNoteData:Int = 0;
 					if (!assignedFirstData && oneK)
 					{
-						firstNoteData = Std.int(songNotes[1] % 4);
+						firstNoteData = VSOmegaLaneLayout.laneFromRaw(Std.int(songNotes[1]), laneCount);
 						assignedFirstData = true;
 					}
-					if (!randomMode && !flip && !stairs && !waves) daNoteData = Std.int(songNotes[1] % 4);
+					if (!randomMode && !flip && !stairs && !waves) daNoteData = VSOmegaLaneLayout.laneFromRaw(Std.int(songNotes[1]), laneCount);
 
 					if (oneK) daNoteData = firstNoteData;
 
-					if (randomMode) daNoteData = FlxG.random.int(0, 3);
+					if (randomMode) daNoteData = FlxG.random.int(0, laneCount - 1);
 
-					if (flip) daNoteData = Std.int(Math.abs((songNotes[1] % 4) - 3));
+					if (flip) daNoteData = Std.int(Math.abs((songNotes[1] % laneCount) - (laneCount - 1)));
 
 					if (stairs && !waves) {
-						daNoteData = stair % 4;
+						daNoteData = stair % laneCount;
 						stair++;
 					}
 
 					if (waves) {
-						switch (stair % 6) {
-							case 0 | 1 | 2 | 3:
-								daNoteData = stair % 6;
-							case 4:
-								daNoteData = 2;
-							case 5:
-								daNoteData = 1;
+						if (laneCount == 6) daNoteData = stair % laneCount;
+						else {
+							switch (stair % 6) {
+								case 0 | 1 | 2 | 3: daNoteData = stair % 6;
+								case 4: daNoteData = 2;
+								case 5: daNoteData = 1;
+							}
 						}
 						stair++;
 					}
 
-					gottaHitNote = (!opponentChart ? songNotes[1] < 4 : songNotes[1] > 3) ? section.mustHitSection : !section.mustHitSection;
+					gottaHitNote = (!opponentChart ? songNotes[1] < laneCount : songNotes[1] >= laneCount) ? section.mustHitSection : !section.mustHitSection;
 
 					if ((bothSides || gottaHitNote) && songNotes[3] != 'Hurt Note') {
 						totalNotes += 1;
@@ -2383,7 +2422,7 @@ class PlayState extends MusicBeatState
 						noteType: songNotes[3],
 						animSuffix: (songNotes[3] == 'Alt Animation' || section.altAnim ? '-alt' : ''),
 						noteskin: (gottaHitNote ? bfNoteskin : dadNoteskin),
-						gfNote: songNotes[3] == 'GF Sing' || (section.gfSection && songNotes[1] < 4),
+						gfNote: songNotes[3] == 'GF Sing' || (section.gfSection && songNotes[1] < laneCount),
 						noAnimation: songNotes[3] == 'No Animation',
 						noMissAnimation: songNotes[3] == 'No Animation',
 						sustainLength: songNotes[2],
@@ -2456,7 +2495,7 @@ class PlayState extends MusicBeatState
 								noteType: songNotes[3],
 								animSuffix: (songNotes[3] == 'Alt Animation' || section.altAnim ? '-alt' : ''),
 								noteskin: (gottaHitNote ? bfNoteskin : dadNoteskin),
-								gfNote: songNotes[3] == 'GF Sing' || (section.gfSection && songNotes[1] < 4),
+								gfNote: songNotes[3] == 'GF Sing' || (section.gfSection && songNotes[1] < laneCount),
 								noAnimation: songNotes[3] == 'No Animation',
 								isSustainNote: true,
 								isSustainEnd: susNote == roundSus,
@@ -2613,7 +2652,7 @@ class PlayState extends MusicBeatState
 	private function generateStaticArrows(player:Int):Void
 	{
 		final strumLine:FlxPoint = FlxPoint.get(middleScroll ? STRUM_X_MIDDLESCROLL : STRUM_X, (ClientPrefs.downScroll) ? FlxG.height - 150 : 50);
-		for (i in 0...4)
+		for (i in 0...laneCount)
 		{
 			var targetAlpha:Float = 1;
 			if (player < 1)
@@ -4659,6 +4698,24 @@ class PlayState extends MusicBeatState
 
 	public function parseKeys(ret:Array<Bool>, ?suffix:String = ''):Void
 	{
+		if (isVSOmegaChart)
+		{
+			final state:FlxInputState = switch (suffix) {
+				case '_P': FlxInputState.JUST_PRESSED;
+				case '_R': FlxInputState.JUST_RELEASED;
+				default: FlxInputState.PRESSED;
+			};
+			for (i in 0...laneCount)
+			{
+				var isDown:Bool = false;
+				for (key in keysArray[i])
+				{
+					if (key != NONE && FlxG.keys.checkStatus(key, state)) { isDown = true; break; }
+				}
+				ret[i] = isDown;
+			}
+			return;
+		}
 		switch (suffix)
 		{
 			case '_P':
@@ -4985,8 +5042,8 @@ class PlayState extends MusicBeatState
 					spawnCrossFade(grpBFCrossFade, boyfriend, false);
 				}
 
-				if((cpuControlled || usingBotEnergy && strumsHeld[note.noteData]) && ClientPrefs.botLightStrum && !strumsHit[(note.noteData % 4) + 4]) {
-					strumsHit[(note.noteData % 4) + 4] = true;
+				if((cpuControlled || usingBotEnergy && strumsHeld[note.noteData]) && ClientPrefs.botLightStrum && !strumsHit[(note.noteData % laneCount) + laneCount]) {
+					strumsHit[(note.noteData % laneCount) + laneCount] = true;
 
 					StrumPlayAnim(false, note.noteData, calculateResetTime(), note.isSustainNote, (note.rgbShader != null ? [note.rgbShader.r, note.rgbShader.g, note.rgbShader.b] : null));
 				} else if (ClientPrefs.playerLightStrum && !cpuControlled) {
@@ -5062,9 +5119,9 @@ class PlayState extends MusicBeatState
 				}
 			}
 			if(cpuControlled && !ClientPrefs.showNotes) {
-				if (ClientPrefs.botLightStrum && !strumsHit[(noteAlt.noteData % 4) + 4])
+				if (ClientPrefs.botLightStrum && !strumsHit[(noteAlt.noteData % laneCount) + laneCount])
 				{
-					strumsHit[(noteAlt.noteData % 4) + 4] = true;
+					strumsHit[(noteAlt.noteData % laneCount) + laneCount] = true;
 					StrumPlayAnim(false, noteAlt.noteData, calculateResetTime(), noteAlt.isSustainNote);
 				}
 			}
@@ -5161,9 +5218,9 @@ class PlayState extends MusicBeatState
 				if (!opponentChart && opponentVocals != null && opponentVocals.volume != 1) opponentVocals.volume = 1;
 				else if (opponentChart && vocals.volume != 1 || vocals.volume != 1) vocals.volume = 1;
 
-			if (ClientPrefs.opponentLightStrum && !strumsHit[daNote.noteData % 4])
+			if (ClientPrefs.opponentLightStrum && !strumsHit[daNote.noteData % laneCount])
 			{
-				strumsHit[daNote.noteData % 4] = true;
+				strumsHit[daNote.noteData % laneCount] = true;
 
 				StrumPlayAnim(true, daNote.noteData, calculateResetTime(), daNote.isSustainNote, (daNote.rgbShader != null ? [daNote.rgbShader.r, daNote.rgbShader.g, daNote.rgbShader.b] : null));
 			}
@@ -5208,9 +5265,9 @@ class PlayState extends MusicBeatState
 					oppChar.holdTimer = 0;
 				}
 			}
-			if (ClientPrefs.opponentLightStrum && !strumsHit[noteAlt.noteData % 4] && !ClientPrefs.showNotes)
+			if (ClientPrefs.opponentLightStrum && !strumsHit[noteAlt.noteData % laneCount] && !ClientPrefs.showNotes)
 			{
-				strumsHit[noteAlt.noteData % 4] = true;
+				strumsHit[noteAlt.noteData % laneCount] = true;
 				StrumPlayAnim(true, noteAlt.noteData, calculateResetTime(), noteAlt.isSustainNote);
 			}
 			if (!noteAlt.isSustainNote)
