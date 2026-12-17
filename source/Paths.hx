@@ -68,27 +68,23 @@ class Paths
       spr.animation.addByPrefix('Scroll', 'Shield Note0');
       spr.animation.addByPrefix('hold', 'Shield Note0');
       spr.animation.addByPrefix('holdend', 'Shield Note0');
-      final shieldLanes = (PlayState.instance != null && PlayState.instance.isVSOmegaChart) ? VSOmegaLaneLayout.noteColorPrefixes : Note.colArray;
-      for (lanePrefix in shieldLanes) spr.animation.addByPrefix(lanePrefix + 'Scroll', 'Shield Note0');
+      for (lanePrefix in ['purple', 'blue', 'green', 'red', 'yellow', 'lavender', 'navy'])
+        spr.animation.addByPrefix(lanePrefix + 'Scroll', 'Shield Note0');
     }
     else if (noteSkin == 'GLITCH_NOTE')
     {
-      final isSixKey = PlayState.instance != null && PlayState.instance.isVSOmegaChart;
-      final lanePrefixes = isSixKey ? VSOmegaLaneLayout.noteColorPrefixes : Note.colArray;
-      final glitchPrefixes = isSixKey
-        ? ['glitchRIGHT', 'glitchDOWN', 'glitchLEFT', 'glitchRIGHT', 'glitchUP', 'glitchLEFT']
-        : ['glitchRIGHT', 'glitchDOWN', 'glitchUP', 'glitchLEFT'];
-      for (d in 0...lanePrefixes.length)
+      final glitchLanes = ['purple', 'blue', 'green', 'red', 'yellow', 'lavender', 'navy'];
+      final glitchPrefixes = ['glitchRIGHT', 'glitchDOWN', 'glitchUP', 'glitchLEFT', 'glitchRIGHT', 'glitchUP', 'glitchLEFT'];
+      for (d in 0...glitchLanes.length)
       {
-        spr.animation.addByPrefix(lanePrefixes[d] + 'Scroll', glitchPrefixes[d]);
-        spr.animation.addByPrefix(lanePrefixes[d] + 'hold', 'glitch sus');
-        spr.animation.addByPrefix(lanePrefixes[d] + 'holdend', 'glitch sus end');
+        spr.animation.addByPrefix(glitchLanes[d] + 'Scroll', glitchPrefixes[d] + '0');
+        spr.animation.addByPrefix(glitchLanes[d] + 'hold', 'glitch sus0');
+        spr.animation.addByPrefix(glitchLanes[d] + 'holdend', 'glitch sus end');
       }
     }
     else if (noteSkin == 'SWORD_NOTE')
     {
-      final swordLanes = (PlayState.instance != null && PlayState.instance.isVSOmegaChart) ? VSOmegaLaneLayout.noteColorPrefixes : Note.colArray;
-      for (lanePrefix in swordLanes)
+      for (lanePrefix in ['purple', 'blue', 'green', 'red', 'yellow', 'lavender', 'navy'])
       {
         spr.animation.addByPrefix(lanePrefix + 'Scroll', 'Sword0');
         spr.animation.addByPrefix(lanePrefix + 'ScrollShadow', 'Shadow0');
