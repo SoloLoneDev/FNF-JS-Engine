@@ -63,14 +63,48 @@ class Paths
 
     spr.frames = frames;
 
-    // old versions misspelled purple as 'pruple'
-    spr.animation.addByPrefix('purpleholdend', 'pruple end hold');
-    
-    for (d in 0...Note.colArray.length)
+    if (noteSkin == 'SHIELD_NOTE')
     {
-      spr.animation.addByPrefix(Note.colArray[d] + 'holdend', Note.colArray[d] + ' hold end');
-      spr.animation.addByPrefix(Note.colArray[d] + 'hold', Note.colArray[d] + ' hold piece');
-      spr.animation.addByPrefix(Note.colArray[d] + 'Scroll', Note.colArray[d] + '0');
+      spr.animation.addByPrefix('Scroll', 'Shield Note');
+      spr.animation.addByPrefix('hold', 'Shield Note');
+      spr.animation.addByPrefix('holdend', 'Shield Note');
+    }
+    else if (noteSkin == 'GLITCH_NOTE')
+    {
+      final isSixKey = PlayState.instance != null && PlayState.instance.isVSOmegaChart;
+      final lanePrefixes = isSixKey ? VSOmegaLaneLayout.noteColorPrefixes : Note.colArray;
+      final glitchPrefixes = isSixKey
+        ? ['glitchLEFT', 'glitchDOWN', 'glitchRIGHT', 'glitchLEFT', 'glitchUP', 'glitchRIGHT']
+        : ['glitchLEFT', 'glitchDOWN', 'glitchUP', 'glitchRIGHT'];
+      for (d in 0...lanePrefixes.length)
+      {
+        spr.animation.addByPrefix(lanePrefixes[d] + 'Scroll', glitchPrefixes[d]);
+        spr.animation.addByPrefix(lanePrefixes[d] + 'hold', 'glitch sus');
+        spr.animation.addByPrefix(lanePrefixes[d] + 'holdend', 'glitch sus end');
+      }
+    }
+    else if (noteSkin == '6K_NOTE_assets' && PlayState.instance != null && PlayState.instance.isVSOmegaChart)
+    {
+      for (d in 0...VSOmegaLaneLayout.LANE_COUNT)
+      {
+        final lanePrefix = VSOmegaLaneLayout.noteColorPrefixes[d];
+        if (d == 0) spr.animation.addByPrefix(lanePrefix + 'holdend', 'pruple end hold');
+        else if (d == 3) spr.animation.addByPrefix(lanePrefix + 'holdend', 'yellow end hold');
+        else spr.animation.addByPrefix(lanePrefix + 'holdend', lanePrefix + ' hold end');
+        spr.animation.addByPrefix(lanePrefix + 'hold', lanePrefix + ' hold piece');
+        spr.animation.addByPrefix(lanePrefix + 'Scroll', lanePrefix + '0');
+      }
+    }
+    else
+    {
+      // old versions misspelled purple as 'pruple'
+      spr.animation.addByPrefix('purpleholdend', 'pruple end hold');
+      for (d in 0...Note.colArray.length)
+      {
+        spr.animation.addByPrefix(Note.colArray[d] + 'holdend', Note.colArray[d] + ' hold end');
+        spr.animation.addByPrefix(Note.colArray[d] + 'hold', Note.colArray[d] + ' hold piece');
+        spr.animation.addByPrefix(Note.colArray[d] + 'Scroll', Note.colArray[d] + '0');
+      }
     }
     noteSkinFramesMap.set(noteSkin, frames);
     noteSkinAnimsMap.set(noteSkin, spr.animation);
