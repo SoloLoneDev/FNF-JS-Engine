@@ -17,7 +17,7 @@ import openfl.system.System;
 import openfl.events.KeyboardEvent;
 import flixel.addons.effects.FlxTrail;
 import flixel.input.keyboard.FlxKey;
-import flixel.input.FlxInputState;
+import flixel.input.FlxInput.FlxInputState;
 import flixel.ui.FlxBar;
 import flixel.util.FlxSort;
 import objects.*;
