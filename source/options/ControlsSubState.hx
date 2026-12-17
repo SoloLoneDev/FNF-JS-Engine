@@ -181,7 +181,7 @@ class ControlsSubState extends MusicBeatSubstate
 
         // A key must resolve to at most one lane inside the 6K profile.
         // Remove any previous 6K assignment before storing the new one.
-        if (optionShit[curSelected][1].startsWith('six_'))
+        if (optionShit[curSelected][1] != null && StringTools.startsWith(Std.string(optionShit[curSelected][1]), 'six_'))
         {
           for (laneIndex in 0...ClientPrefs.sixKeyBinds.length)
           {
@@ -345,7 +345,7 @@ class ControlsSubState extends MusicBeatSubstate
 
   private function getKeysForOption(key:String):Array<FlxKey>
   {
-    if (key != null && key.startsWith('six_'))
+    if (key != null && StringTools.startsWith(key, 'six_'))
     {
       final lane:Null<Int> = Std.parseInt(key.substr(4));
       if (lane != null && lane >= 0 && lane < ClientPrefs.sixKeyBinds.length)
