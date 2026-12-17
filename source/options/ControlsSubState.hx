@@ -141,7 +141,7 @@ class ControlsSubState extends MusicBeatSubstate
           FlxG.sound.play(Paths.sound('confirmMenu'));
         } else if (optionShit[curSelected][1] == 'reset_four')
         {
-          ClientPrefs.keyBinds = ClientPrefs.defaultKeys.copy();
+          ClientPrefs.keyBinds = ClientPrefs.copyKeyBinds(ClientPrefs.defaultKeys);
           reloadKeys();
           FlxG.sound.play(Paths.sound('confirmMenu'));
         } else if (optionShit[curSelected][0] == defaultKey)
