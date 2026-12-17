@@ -19,11 +19,6 @@ typedef EventNote = {
 	// Kept separate from vanilla noteType so mod effects never imply Hurt Note behavior.
 	public var vsOmegaEffect:Int = 0;
 	public var singerId:Int = -1;
-	// Original chart lane before any gameplay layout remapping (VSOmega uses 0-11).
-	public var rawLane:Int = -1;
-	// VSOmega metadata is deliberately separate from vanilla noteType semantics.
-	public var vsOmegaEffect:Int = 0;
-	public var singerId:Int = -1;
 	public var mustPress:Bool = false;
 	public var oppNote:Bool = false;
 	public var noteType:String = "";
