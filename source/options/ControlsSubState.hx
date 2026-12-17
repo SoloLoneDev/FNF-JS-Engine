@@ -17,6 +17,13 @@ class ControlsSubState extends MusicBeatSubstate
     ['Down', 'note_down'],
     ['Up', 'note_up'],
     ['Right', 'note_right'],
+    ['6K GAMEPLAY'],
+    ['Left', 'six_0'],
+    ['Down', 'six_1'],
+    ['Right', 'six_2'],
+    ['Left 2', 'six_3'],
+    ['Up', 'six_4'],
+    ['Right 2', 'six_5'],
     ['Use BE', 'bot_energy'],
     [''],
     ['UI'],
@@ -128,6 +135,7 @@ class ControlsSubState extends MusicBeatSubstate
         if (optionShit[curSelected][0] == defaultKey)
         {
           ClientPrefs.keyBinds = ClientPrefs.defaultKeys.copy();
+          ClientPrefs.sixKeyBinds = ClientPrefs.getDefaultSixKeyBinds();
           reloadKeys();
           changeSelection();
           FlxG.sound.play(Paths.sound('confirmMenu'));
@@ -150,7 +158,7 @@ class ControlsSubState extends MusicBeatSubstate
       final keyPressed:Int = FlxG.keys.firstJustPressed();
       if (keyPressed > -1)
       {
-        final keysArray:Array<FlxKey> = ClientPrefs.keyBinds.get(optionShit[curSelected][1]);
+        final keysArray:Array<FlxKey> = getKeysForOption(optionShit[curSelected][1]);
         keysArray[curAlt ? 1 : 0] = keyPressed;
 
         final opposite:Int = (curAlt ? 0 : 1);
@@ -299,9 +307,21 @@ class ControlsSubState extends MusicBeatSubstate
     return optionShit[num].length < 2 && optionShit[num][0] != defaultKey;
   }
 
+  private function getKeysForOption(key:String):Array<FlxKey>
+  {
+    if (key != null && key.startsWith('six_'))
+    {
+      final lane:Int = Std.parseInt(key.substr(4));
+      if (lane >= 0 && lane < ClientPrefs.sixKeyBinds.length)
+        return ClientPrefs.sixKeyBinds[lane];
+      return [NONE, NONE];
+    }
+    return ClientPrefs.keyBinds.get(key);
+  }
+
   private function addBindTexts(optionText:Alphabet, num:Int)
   {
-    final keys:Array<Dynamic> = ClientPrefs.keyBinds.get(optionShit[num][1]);
+    final keys:Array<Dynamic> = getKeysForOption(optionShit[num][1]);
     final text1 = new AttachedText(InputFormatter.getKeyName(keys[0]), 400, -55);
     text1.setPosition(optionText.x + 400, optionText.y - 55);
     text1.sprTracker = optionText;
