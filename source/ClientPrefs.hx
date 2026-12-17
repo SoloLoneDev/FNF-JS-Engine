@@ -241,6 +241,14 @@ class ClientPrefs { //default settings if it can't find a save file containing y
 		'debug_1'		=> [SEVEN, NONE],
 		'debug_2'		=> [EIGHT, NONE]
 	];
+	// Independent six-lane gameplay bindings. Legacy 4K remains in keyBinds for save compatibility.
+	public static var sixKeyBinds:Array<Array<FlxKey>> = getDefaultSixKeyBinds();
+
+	public static function getDefaultSixKeyBinds():Array<Array<FlxKey>>
+	{
+		return [[A, NONE], [S, NONE], [D, NONE], [J, NONE], [K, NONE], [L, NONE]];
+	}
+
 	public static var defaultKeys:Map<String, Array<FlxKey>> = null;
 
 	// i suck at naming things sorry
@@ -282,6 +290,7 @@ class ClientPrefs { //default settings if it can't find a save file containing y
 		var save:FlxSave = new FlxSave();
 		save.bind('controls_v2', CoolUtil.getSavePath()); // Placing this in a separate save so that it can be manually deleted without removing your Score and stuff
 		save.data.customControls = keyBinds;
+		save.data.customSixKeyControls = sixKeyBinds;
 		save.flush();
 		FlxG.log.add("Settings saved!");
 	}
@@ -338,6 +347,22 @@ class ClientPrefs { //default settings if it can't find a save file containing y
 				keyBinds.set(control, keys);
 			}
 			reloadControls();
+		}
+
+		// Load 6K independently; malformed 6K data must not affect legacy 4K.
+		if (save != null && save.data.customSixKeyControls != null)
+		{
+			final loadedSixKeyControls:Array<Array<FlxKey>> = cast save.data.customSixKeyControls;
+			var valid:Bool = loadedSixKeyControls != null && loadedSixKeyControls.length == 6;
+			if (valid)
+			{
+				for (lane in loadedSixKeyControls)
+				{
+					if (lane == null || lane.length != 2)
+						valid = false;
+				}
+			}
+			sixKeyBinds = valid ? [for (lane in loadedSixKeyControls) lane.copy()] : getDefaultSixKeyBinds();
 		}
 	}
 
