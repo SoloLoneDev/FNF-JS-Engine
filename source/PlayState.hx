@@ -2665,7 +2665,7 @@ class PlayState extends MusicBeatState
 
 			var babyArrow:StrumNote = new StrumNote(strumLine.x, strumLine.y, i, player, false, isVSOmegaChart);
 			babyArrow.downScroll = ClientPrefs.downScroll;
-			if (noteSkinExists)
+			if (noteSkinExists && !isVSOmegaChart)
 			{
 				babyArrow.texture = "noteskins/" + (player == 0 ? dad.noteskin : boyfriend.noteskin);
 				babyArrow.useRGBShader = false;
