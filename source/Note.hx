@@ -405,7 +405,7 @@ class Note extends FlxSprite
 				animation.addByPrefix(getLaneColorPrefix() + 'holdend', getLaneColorPrefix() + ' hold end');
 				animation.addByPrefix(getLaneColorPrefix() + 'hold', getLaneColorPrefix() + ' hold piece');
 			}
-			setGraphicSize(Std.int(width * 0.7));
+			setGraphicSize(Std.int(width * (PlayState.instance != null && PlayState.instance.isVSOmegaChart ? 0.55 : 0.7)));
 			if(!isSustainNote)
 			{
 				centerOffsets();
