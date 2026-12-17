@@ -344,6 +344,18 @@ class Note extends FlxSprite
 		return texture == 'SHIELD_NOTE';
 	}
 
+	private inline function getLaneScrollAnimationName():String
+	{
+		if (isVSOmegaShieldTexture()) return 'Scroll';
+		if (texture == 'SWORD_NOTE' && PlayState.SONG != null)
+		{
+			final player2 = PlayState.SONG.player2;
+			if (player2 == 'mika' || player2 == 'angry-fucking-child') return getLaneColorPrefix() + 'ScrollShadow';
+			if (player2 == 'army' || player2 == 'armyRight') return getLaneColorPrefix() + 'ScrollSpear';
+		}
+		return getLaneColorPrefix() + 'Scroll';
+	}
+
 	private inline function getLaneColorPrefix():String
 	{
 		return PlayState.instance != null && PlayState.instance.isVSOmegaChart
@@ -729,7 +741,7 @@ class Note extends FlxSprite
 				sustainScale = Note.SUSTAIN_SIZE / frameHeight;
 		}
 		else {
-			animation.play(isVSOmegaShieldTexture() ? 'Scroll' : getLaneColorPrefix() + 'Scroll');
+			animation.play(getLaneScrollAnimationName());
 			if (!copyAngle) copyAngle = true;
 		}
 
