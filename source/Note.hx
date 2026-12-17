@@ -339,6 +339,11 @@ class Note extends FlxSprite
 	var _lastNoteOffX:Float = 0;
 	static var _lastValidChecked:String; //optimization
 	public var originalHeight:Float = 6;
+	private inline function isVSOmegaShieldTexture():Bool
+	{
+		return PlayState.instance != null && PlayState.instance.isVSOmegaChart && texture == 'SHIELD_NOTE';
+	}
+
 	private inline function getLaneColorPrefix():String
 	{
 		return PlayState.instance != null && PlayState.instance.isVSOmegaChart
@@ -398,12 +403,21 @@ class Note extends FlxSprite
 			}
 		} else {
 			frames = Paths.getSparrowAtlas(skin);
-			animation.addByPrefix(getLaneColorPrefix() + 'Scroll', getLaneColorPrefix() + '0');
-			if (isSustainNote)
+			if (isVSOmegaShieldTexture())
 			{
-				animation.addByPrefix('purpleholdend', 'pruple end hold'); // ?????
-				animation.addByPrefix(getLaneColorPrefix() + 'holdend', getLaneColorPrefix() + ' hold end');
-				animation.addByPrefix(getLaneColorPrefix() + 'hold', getLaneColorPrefix() + ' hold piece');
+				animation.addByPrefix('Scroll', 'Shield Note');
+				animation.addByPrefix('holdend', 'Shield Note');
+				animation.addByPrefix('hold', 'Shield Note');
+			}
+			else
+			{
+				animation.addByPrefix(getLaneColorPrefix() + 'Scroll', getLaneColorPrefix() + '0');
+				if (isSustainNote)
+				{
+					animation.addByPrefix('purpleholdend', 'pruple end hold'); // ?????
+					animation.addByPrefix(getLaneColorPrefix() + 'holdend', getLaneColorPrefix() + ' hold end');
+					animation.addByPrefix(getLaneColorPrefix() + 'hold', getLaneColorPrefix() + ' hold piece');
+				}
 			}
 			setGraphicSize(Std.int(width * (PlayState.instance != null && PlayState.instance.isVSOmegaChart ? 0.55 : 0.7)));
 			if(!isSustainNote)
@@ -709,12 +723,12 @@ class Note extends FlxSprite
 
 		if (isSustainNote) {
 			copyAngle = false;
-			animation.play(getLaneColorPrefix() + (chartNoteData.isSustainEnd ? 'holdend' : 'hold'));
+			animation.play(isVSOmegaShieldTexture() ? (chartNoteData.isSustainEnd ? 'holdend' : 'hold') : getLaneColorPrefix() + (chartNoteData.isSustainEnd ? 'holdend' : 'hold'));
 			if (!PlayState.isPixelStage)
 				sustainScale = Note.SUSTAIN_SIZE / frameHeight;
 		}
 		else {
-			animation.play(getLaneColorPrefix() + 'Scroll');
+			animation.play(isVSOmegaShieldTexture() ? 'Scroll' : getLaneColorPrefix() + 'Scroll');
 			if (!copyAngle) copyAngle = true;
 		}
 
